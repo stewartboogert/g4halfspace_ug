@@ -76,38 +76,6 @@ G4VPhysicalVolume* DetectorConstruction::Construct() {
                                      0,
                                      false);
 
-    G4Material* shape2_mat = nist->FindOrBuildMaterial("G4_BONE_COMPACT_ICRU");
-
-    G4ThreeVector shapePosition;
-
-    G4HalfIntersectionSolid* cube = makeCube(0.5 * m);
-    G4HalfIntersectionSolid* translatedCube = makeCube(0.5 * m);
-    G4HalfIntersectionSolid* quadric = makeQuadric(1000000);
-
-    const G4AffineTransform translation(G4ThreeVector(-0.5 * m, -0.5 * m, -0.5 * m));
-    translatedCube->Transform(translation);
-
-    const std::vector<G4HalfSolid*> unionList({cube, translatedCube});
-    const std::vector<G4HalfSolid*> quadricUnionList({quadric});
-    /*
-    const std::vector<G4HalfSolid*> unionList({
-        cube,
-        translatedCube
-    });
-    */
-    auto* megaCube = new G4HalfUnionSolid(unionList, "megaCube");
-    //auto* quadric_sphere = new G4HalfUnionSolid(quadricUnionList, "quadric");
-    auto* logicShape = new G4LogicalVolume(megaCube,
-                                            shape2_mat,
-                                            "Shape");
-    new G4PVPlacement(nullptr,  // no rotation
-                    shapePosition,  // at position
-                    logicShape,  // its logical volume
-                    "Shape",  // its name
-                    logicWorld,  // its mother  volume
-                    false,  // no boolean operation
-                    0,  // copy number
-                    false);
   return physWorld;
 }
 
