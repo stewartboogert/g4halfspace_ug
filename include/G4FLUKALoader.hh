@@ -98,6 +98,16 @@ public:
     std::vector<G4String> fTransformStack;
   };
 
+  struct FileInfo
+  {
+    std::size_t nLine = 0;
+    std::size_t nCards = 0;
+    std::size_t nTransform = 0;
+    std::size_t nBodies = 0;
+    std::size_t nRegions = 0;
+    std::size_t nAssignments = 0;
+  };
+
   void Load(const G4String& filename);
   void LoadText(const G4String& text);
 
@@ -111,6 +121,7 @@ private:
   void ParseRegion(const G4String& line, std::size_t lineNumber);
   bool isAllowedCard(std::string card) const;
 
+  FileInfo fFileInfo;
   std::vector<Card> fCards;
   std::vector<Region> fRegions;
   std::vector<G4String> fRawLines;
