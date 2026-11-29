@@ -155,8 +155,6 @@ void G4FLUKALoader::ParseLine(const G4String& line, std::size_t lineNumber)
     return;
   }
 
-  std::cout  << "\"" << line << "\"" <<std::endl;;
-
   // store transform stack
   if (value[0] == '$') {
     if (value.find("$startTransform") != -1) {
@@ -174,29 +172,31 @@ void G4FLUKALoader::ParseLine(const G4String& line, std::size_t lineNumber)
     return;
   }
 
-  std::cout << keyword << std::endl;;
   if (isAllowedCard(keyword)) {
-    std::cout << " fluka" << std::endl;
-    Card card;
-
-    card.keyword = keyword;
-    card.raw = line;
-    card.lineNumber = lineNumber;
-    for (std::size_t index = 0; index < card.what.size(); ++index) {
-      card.what[index] = Field(value, 10 + index * 10, 10);
-    }
-    card.sDum = Field(value, 70, 10);
-    card.fTransformStack = fTransformStack;
-
-    fCards.push_back(card);
+    ParseCard(line, lineNumber);
   }
   else {
-    std::cout << " region" << std::endl;
-    ParseRegion(line);
+    ParseRegion(line, lineNumber);
   }
 }
 
-void G4FLUKALoader::ParseRegion(const G4String& line)
+void G4FLUKALoader::ParseCard(const G4String &line, std::size_t lineNumber) {
+  Card card;
+
+  const std::string keyword = FirstToken(line);
+  card.keyword = keyword;
+  card.raw = line;
+  card.lineNumber = lineNumber;
+  for (std::size_t index = 0; index < card.what.size(); ++index) {
+    card.what[index] = Field(line, 10 + index * 10, 10);
+  }
+  card.sDum = Field(line, 70, 10);
+  card.fTransformStack = fTransformStack;
+
+  fCards.push_back(card);
+}
+
+void G4FLUKALoader::ParseRegion(const G4String& line, std::size_t lineNumber)
 {
   const std::string value = line;
   if (value.size() <= 5) {
@@ -214,6 +214,9 @@ void G4FLUKALoader::ParseRegion(const G4String& line)
 
   Region region;
   Zone zone;
+
+  region.lineNumber = lineNumber;
+
   while (input >> token) {
     std::size_t termStart = 0;
     while (termStart < token.size()) {
@@ -258,5 +261,5 @@ void G4FLUKALoader::ParseRegion(const G4String& line)
 inline bool G4FLUKALoader::isAllowedCard(std::string card) const {
   std::transform(card.begin(), card.end(), card.begin(),
                  [](unsigned char c) { return std::toupper(c); });
-  return fluka_keywords.count(card) > 0;
+  return fluka_keywords.count(card) > 0 || body_keywords.count(card) > 0;
 }

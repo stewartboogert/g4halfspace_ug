@@ -13,7 +13,8 @@ class G4FLUKALoader
 {
 public:
 
-  std::unordered_set<std::string> fluka_keywords{    // Setup / control
+  std::unordered_set<std::string> fluka_keywords {
+    // Setup / control
     "TITLE", "GLOBAL", "DEFAULTS", "COMMENT", "FREE", "FIXED", "START", "STOP",
     "RANDOMIZ", "GEOBEGIN", "GEOEND", "END",
 
@@ -43,8 +44,10 @@ public:
 
     // User routines / I/O / misc
     "USERDUMP", "USRICALL", "USROCALL", "USRGCALL", "USERWEIG", "OPEN",
-    "CLOSE", "PRINT", "PLOTGEOM",
+    "CLOSE", "PRINT", "PLOTGEOM"
+  };
 
+  std::unordered_set<std::string> body_keywords {
     // Basic solids
     "ARB",  // arbitrary convex polyhedron (6 to 8 vertices)
     "BOX",  // arbitrarily oriented rectangular parallelepiped
@@ -79,6 +82,7 @@ public:
 
   struct Region {
     std::vector<Zone> zones;
+    std::size_t lineNumber = 0;
   };
 
   struct Card
@@ -103,7 +107,8 @@ public:
 
 private:
   void ParseLine(const G4String& line, std::size_t lineNumber);
-  void ParseRegion(const G4String& line);
+  void ParseCard(const G4String& line, std::size_t lineNumber);
+  void ParseRegion(const G4String& line, std::size_t lineNumber);
   bool isAllowedCard(std::string card) const;
 
   std::vector<Card> fCards;
