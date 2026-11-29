@@ -7,10 +7,43 @@
 #include <array>
 #include <cstddef>
 #include <vector>
+#include <unordered_set>
 
 class G4FLUKALoader
 {
 public:
+
+  std::unordered_set<std::string> fluka_keywords{    // Setup / control
+    "TITLE", "GLOBAL", "DEFAULTS", "COMMENT", "FREE", "FIXED", "START", "STOP",
+    "RANDOMIZ", "GEOBEGIN", "GEOEND", "END",
+
+    // Beam / source
+    "BEAM", "BEAMPOS", "BEAMAXES", "SOURCE", "SPECSOUR", "GCR-SPE",
+
+    // Materials / geometry assignment
+    "MATERIAL", "COMPOUND", "MAT-PROP", "ASSIGNMA", "LATTICE", "ROT-DEFI",
+    "ROTPRBIN", "CORRFACT",
+
+    // Physics
+    "PHYSICS", "EMF", "EMFCUT", "EMFFIX", "EMFFLUO", "EMF-BIAS", "PAIRBREM",
+    "PHOTONUC", "MUPHOTON", "IONFLUCT", "IONTRANS", "MULSOPT", "DELTARAY",
+    "PART-THR", "THRESHOL", "LOW-NEUT", "LOW-PWXS", "LOW-DOWN", "COMPSCAT",
+    "TCQUENCH", "MCSTHRES", "STEPSIZE", "TIME-CUT", "RADDECAY", "DCYTIMES",
+    "DCYSCORE", "IRRPROFI", "EXPTRANS",
+
+    // Fields
+    "MGNFIELD",
+
+    // Biasing
+    "BIASING", "LAM-BIAS", "LOW-BIAS", "WW-FACTO", "WW-THRESH", "WW-PROFI",
+
+    // Scoring
+    "SCORE", "AUXSCORE", "USRBIN", "USRBDX", "USRTRACK", "USRCOLL", "USRYIELD",
+    "RESNUCLE", "DETECT", "EVENTBIN", "EVENTDAT", "TPSSCORE",
+
+    // User routines / I/O / misc
+    "USERDUMP", "USRICALL", "USROCALL", "USRGCALL", "USERWEIG", "OPEN",
+    "CLOSE", "PRINT", "PLOTGEOM"};
 
   enum operation {
     inside,
@@ -46,6 +79,7 @@ public:
 
 private:
   void ParseLine(const G4String& line, std::size_t lineNumber);
+  bool isAllowedCard(std::string card) const;
 
   std::vector<Card> fCards;
   std::vector<Region> fRegions;
