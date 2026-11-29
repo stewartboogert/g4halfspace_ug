@@ -4,10 +4,13 @@
 #include "G4String.hh"
 #include "G4Types.hh"
 
+#include "G4HalfSurface.hh"
+
 #include <array>
 #include <cstddef>
 #include <vector>
 #include <unordered_set>
+#include <map>
 
 class G4FLUKALoader
 {
@@ -98,6 +101,21 @@ public:
     std::vector<G4String> fTransformStack;
   };
 
+  struct Transformation {
+    enum axis {
+      xaxis, yaxis, zaxis
+    };
+
+    axis eAxis = zaxis;
+    G4double polar = 0;
+    G4double azimuthal = 0;
+    G4double x = 0;
+    G4double y = 0;
+    G4double z = 0;
+    G4double scale = 1;
+
+  };
+
   struct FileInfo
   {
     std::size_t nLine = 0;
@@ -106,6 +124,30 @@ public:
     std::size_t nBodies = 0;
     std::size_t nRegions = 0;
     std::size_t nAssignments = 0;
+
+    std::size_t nARB = 0;
+    std::size_t nBOX = 0;
+    std::size_t nRPP = 0;
+    std::size_t nRAW = 0;
+    std::size_t nWED = 0;
+    std::size_t nSPH = 0;
+    std::size_t nELL = 0;
+    std::size_t nTRC = 0;
+    std::size_t nRCC = 0;
+    std::size_t nREC = 0;
+    std::size_t nXCC = 0;
+    std::size_t nYCC = 0;
+    std::size_t nZCC = 0;
+    std::size_t nXEC = 0;
+    std::size_t nYEC = 0;
+    std::size_t nZEC = 0;
+    std::size_t nXYP = 0;
+    std::size_t nXZP = 0;
+    std::size_t nYZP = 0;
+    std::size_t nPLA = 0;
+    std::size_t nQUA = 0;
+
+    void Print() const;
   };
 
   void Load(const G4String& filename);
@@ -114,11 +156,14 @@ public:
   const std::vector<Card>& Cards() const;
   const std::vector<Region>& Regions() const;
   const std::vector<G4String>& RawLines() const;
+  const FileInfo& GetFileInfo() const;
 
 private:
   void ParseLine(const G4String& line, std::size_t lineNumber);
   void ParseCard(const G4String& line, std::size_t lineNumber);
-  void ParseRegion(const G4String& line, std::size_t lineNumber);
+  void ParseRegion(const G4String &line, std::size_t  lineNumber);
+  void Construct();
+
   bool isAllowedCard(std::string card) const;
 
   FileInfo fFileInfo;
@@ -126,6 +171,10 @@ private:
   std::vector<Region> fRegions;
   std::vector<G4String> fRawLines;
   std::vector<G4String> fTransformStack;
+
+  std::map<G4String, Transformation> fTransformations;
+  std::map<G4String, G4HalfSurface*> surfaceMap;
+  std::map<G4String, Region> regionMap;
 };
 
 #endif

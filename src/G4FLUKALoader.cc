@@ -4,6 +4,7 @@
 #include <cctype>
 #include <cmath>
 #include <fstream>
+#include <iostream>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -44,6 +45,38 @@ std::string FirstToken(const std::string& line)
 }
 }  // namespace
 
+void G4FLUKALoader::FileInfo::Print() const
+{
+  std::cout << "Lines: " << nLine << std::endl;
+  std::cout << "Cards: " << nCards << std::endl;
+  std::cout << "Transforms: " << nTransform << std::endl;
+  std::cout << "Bodies: " << nBodies << std::endl;
+  std::cout << "Regions: " << nRegions << std::endl;
+  std::cout << "Assignments: " << nAssignments << std::endl;
+
+  std::cout << "ARB: " << nARB << std::endl;
+  std::cout << "BOX: " << nBOX << std::endl;
+  std::cout << "RPP: " << nRPP << std::endl;
+  std::cout << "RAW: " << nRAW << std::endl;
+  std::cout << "WED: " << nWED << std::endl;
+  std::cout << "SPH: " << nSPH << std::endl;
+  std::cout << "ELL: " << nELL << std::endl;
+  std::cout << "TRC: " << nTRC << std::endl;
+  std::cout << "RCC: " << nRCC << std::endl;
+  std::cout << "REC: " << nREC << std::endl;
+  std::cout << "XCC: " << nXCC << std::endl;
+  std::cout << "YCC: " << nYCC << std::endl;
+  std::cout << "ZCC: " << nZCC << std::endl;
+  std::cout << "XEC: " << nXEC << std::endl;
+  std::cout << "YEC: " << nYEC << std::endl;
+  std::cout << "ZEC: " << nZEC << std::endl;
+  std::cout << "XYP: " << nXYP << std::endl;
+  std::cout << "XZP: " << nXZP << std::endl;
+  std::cout << "YZP: " << nYZP << std::endl;
+  std::cout << "PLA: " << nPLA << std::endl;
+  std::cout << "QUA: " << nQUA << std::endl;
+}
+
 G4double G4FLUKALoader::Card::WhatAsDouble(std::size_t index) const
 {
   if (index >= what.size()) {
@@ -77,6 +110,7 @@ void G4FLUKALoader::Load(const G4String& filename)
   std::ostringstream contents;
   contents << input.rdbuf();
   LoadText(contents.str());
+  Construct();
 }
 
 void G4FLUKALoader::LoadText(const G4String& text)
@@ -141,6 +175,11 @@ const std::vector<G4FLUKALoader::Region>& G4FLUKALoader::Regions() const
 const std::vector<G4String>& G4FLUKALoader::RawLines() const
 {
   return fRawLines;
+}
+
+const G4FLUKALoader::FileInfo& G4FLUKALoader::GetFileInfo() const
+{
+  return fFileInfo;
 }
 
 void G4FLUKALoader::ParseLine(const G4String& line, std::size_t lineNumber)
@@ -230,7 +269,6 @@ void G4FLUKALoader::ParseRegion(const G4String& line, std::size_t lineNumber)
         continue;
       }
 
-      std::cout << token << std::endl;
       char sign = token[termStart];
       if (sign != '+' && sign != '-') {
         sign = '+';
@@ -242,7 +280,7 @@ void G4FLUKALoader::ParseRegion(const G4String& line, std::size_t lineNumber)
           bodyStart, nextTerm == std::string::npos ? std::string::npos
                                                     : nextTerm - bodyStart);
       if (body.empty()) {
-        throw std::invalid_argument("Invalid FLUKA region term: " + token);
+        throw std::invalid_argument("Invalid FLUKA region term: " + line + " " + std::to_string(lineNumber));
       }
 
       zone.opAndBody.emplace_back(
@@ -257,6 +295,77 @@ void G4FLUKALoader::ParseRegion(const G4String& line, std::size_t lineNumber)
   if (!region.zones.empty()) {
     fRegions.push_back(std::move(region));
   }
+}
+
+void G4FLUKALoader::Construct() {
+  // loop over cards and construct objects
+  for (const auto& card : fCards) {
+    if (card.keyword == "ARB") {
+      fFileInfo.nARB++;
+    }
+    else if (card.keyword == "BOX") {
+      fFileInfo.nBOX++;
+    }
+    else if (card.keyword == "RPP") {
+      fFileInfo.nRPP++;
+    }
+    else if (card.keyword == "RAW") {
+      fFileInfo.nRAW++;
+    }
+    else if (card.keyword == "WED") {
+      fFileInfo.nWED++;
+    }
+    else if (card.keyword == "SPH") {
+      fFileInfo.nSPH++;
+    }
+    else if (card.keyword == "ELL") {
+      fFileInfo.nELL++;
+    }
+    else if (card.keyword == "TRC") {
+      fFileInfo.nTRC++;
+    }
+    else if (card.keyword == "RCC") {
+      fFileInfo.nRCC++;
+    }
+    else if (card.keyword == "REC") {
+      fFileInfo.nREC++;
+    }
+    else if (card.keyword == "XCC") {
+      fFileInfo.nXCC++;
+    }
+    else if (card.keyword == "YCC") {
+      fFileInfo.nYCC++;
+    }
+    else if (card.keyword == "ZCC") {
+      fFileInfo.nZCC++;
+    }
+    else if (card.keyword == "XEC") {
+      fFileInfo.nXEC++;
+    }
+    else if (card.keyword == "YEC") {
+      fFileInfo.nYEC++;
+    }
+    else if (card.keyword == "ZEC") {
+      fFileInfo.nZEC++;
+    }
+    else if (card.keyword == "XYP") {
+      fFileInfo.nXYP++;
+    }
+    else if (card.keyword == "XZP") {
+      fFileInfo.nXZP++;
+    }
+    else if (card.keyword == "YZP") {
+      fFileInfo.nYZP++;
+    }
+    else if (card.keyword == "PLA") {
+      fFileInfo.nPLA++;
+    }
+    else if (card.keyword == "QUA") {
+      fFileInfo.nQUA++;
+    }
+  }
+
+  // loop over regions
 }
 
 inline bool G4FLUKALoader::isAllowedCard(std::string card) const {
