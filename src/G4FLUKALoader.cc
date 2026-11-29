@@ -74,14 +74,43 @@ void G4FLUKALoader::LoadText(const G4String& text)
   std::istringstream input(text);
   std::string line;
   std::size_t lineNumber = 0;
+  std::string logicalLine;
+  std::size_t logicalLineNumber = 0;
+  bool hasLogicalLine = false;
+
+  const auto parseLogicalLine = [&]() {
+    if (!hasLogicalLine) {
+      return;
+    }
+    fRawLines.emplace_back(logicalLine);
+    ParseLine(logicalLine, logicalLineNumber);
+    logicalLine.clear();
+    hasLogicalLine = false;
+  };
+
   while (std::getline(input, line)) {
     ++lineNumber;
     if (!line.empty() && line.back() == '\r') {
       line.pop_back();
     }
-    fRawLines.emplace_back(line);
-    ParseLine(line, lineNumber);
+
+    const bool isContinuation =
+        line.size() >= 8 &&
+        std::all_of(line.begin(), line.begin() + 8,
+                    [](unsigned char character) {
+                      return std::isspace(character);
+                    });
+    if (isContinuation && hasLogicalLine && !logicalLine.empty()) {
+      logicalLine += line;
+      continue;
+    }
+
+    parseLogicalLine();
+    logicalLine = line;
+    logicalLineNumber = lineNumber;
+    hasLogicalLine = true;
   }
+  parseLogicalLine();
 }
 
 const std::vector<G4FLUKALoader::Card>& G4FLUKALoader::Cards() const
@@ -96,7 +125,6 @@ const std::vector<G4String>& G4FLUKALoader::RawLines() const
 
 void G4FLUKALoader::ParseLine(const G4String& line, std::size_t lineNumber)
 {
-  std::cout  << "\"" << line << "\"" <<std::endl;;
   // continue if comment
   const std::string value = line;
   if (value.empty() || value[0] == '*') {
@@ -108,6 +136,8 @@ void G4FLUKALoader::ParseLine(const G4String& line, std::size_t lineNumber)
     return;
   }
 
+  std::cout  << "\"" << line << "\"" <<std::endl;;
+  
   // store transform stack
   if (value[0] == '$') {
     if (value.find("$startTransform") != -1) {
