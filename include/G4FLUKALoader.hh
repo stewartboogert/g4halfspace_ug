@@ -11,11 +11,12 @@
 class G4FLUKALoader
 {
 public:
+
   enum operation {
     inside,
     outside
   };
-  
+
   struct Zone {
       std::vector<std::pair<operation, G4String>> opAndBody;
   };
@@ -47,6 +48,7 @@ private:
   void ParseLine(const G4String& line, std::size_t lineNumber);
 
   std::vector<Card> fCards;
+  std::vector<Region> fRegions;
   std::vector<G4String> fRawLines;
   std::vector<G4String> fTransformStack;
 };
