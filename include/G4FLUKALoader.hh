@@ -43,7 +43,30 @@ public:
 
     // User routines / I/O / misc
     "USERDUMP", "USRICALL", "USROCALL", "USRGCALL", "USERWEIG", "OPEN",
-    "CLOSE", "PRINT", "PLOTGEOM"};
+    "CLOSE", "PRINT", "PLOTGEOM",
+
+    // Basic solids
+    "ARB",  // arbitrary convex polyhedron (6 to 8 vertices)
+    "BOX",  // arbitrarily oriented rectangular parallelepiped
+    "RPP",  // rectangular parallelepiped, axis-aligned
+    "RAW",  // right angle wedge
+    "WED",  // right angle wedge (alias of RAW)
+    "SPH",  // sphere
+    "ELL",  // ellipsoid of revolution
+    "TRC",  // truncated right circular cone
+    "RCC",  // right circular cylinder (arbitrary axis)
+    "REC",  // right elliptical cylinder (arbitrary axis)
+
+    // Infinite cylinders
+    "XCC", "YCC", "ZCC",  // circular, parallel to x/y/z
+    "XEC", "YEC", "ZEC",  // elliptical, parallel to x/y/z
+
+    // Infinite half-spaces (planes)
+    "XYP", "XZP", "YZP",  // perpendicular to z, y, x
+    "PLA",                // arbitrary plane
+
+    // Generic quadric
+    "QUA" };
 
   enum operation {
     inside,
@@ -75,10 +98,12 @@ public:
   void LoadText(const G4String& text);
 
   const std::vector<Card>& Cards() const;
+  const std::vector<Region>& Regions() const;
   const std::vector<G4String>& RawLines() const;
 
 private:
   void ParseLine(const G4String& line, std::size_t lineNumber);
+  void ParseRegion(const G4String& line);
   bool isAllowedCard(std::string card) const;
 
   std::vector<Card> fCards;
