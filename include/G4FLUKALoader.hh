@@ -11,6 +11,19 @@
 class G4FLUKALoader
 {
 public:
+  enum operation {
+    inside,
+    outside
+  };
+  
+  struct Zone {
+      std::vector<std::pair<operation, G4String>> opAndBody;
+  };
+
+  struct Region {
+    std::vector<Zone> zones;
+  };
+
   struct Card
   {
     G4String keyword;
