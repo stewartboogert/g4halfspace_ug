@@ -81,6 +81,7 @@ void G4FLUKALoader::Load(const G4String& filename)
 
 void G4FLUKALoader::LoadText(const G4String& text)
 {
+  fFileInfo = FileInfo();
   fCards.clear();
   fRegions.clear();
   fRawLines.clear();
