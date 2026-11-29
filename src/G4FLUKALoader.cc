@@ -7,6 +7,7 @@
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <utility>
 
 namespace
 {
@@ -28,6 +29,18 @@ std::string Field(const std::string& line, std::size_t start, std::size_t width)
     return {};
   }
   return Trim(line.substr(start, std::min(width, line.size() - start)));
+}
+
+std::string FirstToken(const std::string& line)
+{
+  const std::size_t start = line.find_first_not_of(" \t");
+  if (start == std::string::npos) {
+    return {};
+  }
+
+  const std::size_t end = line.find_first_of(", \t", start);
+  return line.substr(start, end == std::string::npos ? std::string::npos
+                                                      : end - start);
 }
 }  // namespace
 
@@ -69,6 +82,7 @@ void G4FLUKALoader::Load(const G4String& filename)
 void G4FLUKALoader::LoadText(const G4String& text)
 {
   fCards.clear();
+  fRegions.clear();
   fRawLines.clear();
 
   std::istringstream input(text);
@@ -118,6 +132,11 @@ const std::vector<G4FLUKALoader::Card>& G4FLUKALoader::Cards() const
   return fCards;
 }
 
+const std::vector<G4FLUKALoader::Region>& G4FLUKALoader::Regions() const
+{
+  return fRegions;
+}
+
 const std::vector<G4String>& G4FLUKALoader::RawLines() const
 {
   return fRawLines;
@@ -146,15 +165,18 @@ void G4FLUKALoader::ParseLine(const G4String& line, std::size_t lineNumber)
     else if (value.find("$endTransform") != -1) {
       fTransformStack.pop_back();
     }
+    return;
   }
 
   // no keyword
-  const std::string keyword = Field(value, 0, 10);
+  const std::string keyword = FirstToken(value);
   if (keyword.empty()) {
     return;
   }
 
+  std::cout << keyword << std::endl;;
   if (isAllowedCard(keyword)) {
+    std::cout << " fluka" << std::endl;
     Card card;
 
     card.keyword = keyword;
@@ -169,9 +191,67 @@ void G4FLUKALoader::ParseLine(const G4String& line, std::size_t lineNumber)
     fCards.push_back(card);
   }
   else {
-    Region region;
+    std::cout << " region" << std::endl;
+    ParseRegion(line);
+  }
+}
 
+void G4FLUKALoader::ParseRegion(const G4String& line)
+{
+  const std::string value = line;
+  if (value.size() <= 5) {
+    return;
+  }
 
+  std::istringstream input(value.substr(10));
+  std::string token;
+
+  // WHAT(1) is the number of zones; the remaining fields contain the
+  // signed surfaces making up those zones.
+  if (!(input >> token)) {
+    return;
+  }
+
+  Region region;
+  Zone zone;
+  while (input >> token) {
+    std::size_t termStart = 0;
+    while (termStart < token.size()) {
+      if (token[termStart] == '|') {
+        if (!zone.opAndBody.empty()) {
+          region.zones.push_back(std::move(zone));
+          zone = Zone{};
+        }
+        ++termStart;
+        continue;
+      }
+
+      std::cout << token << std::endl;
+      char sign = token[termStart];
+      if (sign != '+' && sign != '-') {
+        sign = '+';
+      }
+
+      const std::size_t bodyStart = termStart + 1;
+      const std::size_t nextTerm = token.find_first_of("+-|", bodyStart);
+      const std::string body = token.substr(
+          bodyStart, nextTerm == std::string::npos ? std::string::npos
+                                                    : nextTerm - bodyStart);
+      if (body.empty()) {
+        throw std::invalid_argument("Invalid FLUKA region term: " + token);
+      }
+
+      zone.opAndBody.emplace_back(
+          sign == '+' ? inside : outside, G4String(body));
+      termStart = nextTerm == std::string::npos ? token.size() : nextTerm;
+    }
+  }
+
+  if (!zone.opAndBody.empty()) {
+    region.zones.push_back(std::move(zone));
+  }
+  if (!region.zones.empty()) {
+    fRegions.push_back(std::move(region));
   }
 }
 
