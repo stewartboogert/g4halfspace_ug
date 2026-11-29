@@ -96,11 +96,29 @@ const std::vector<G4String>& G4FLUKALoader::RawLines() const
 
 void G4FLUKALoader::ParseLine(const G4String& line, std::size_t lineNumber)
 {
+  std::cout  << "\"" << line << "\"" <<std::endl;;
+  // continue if comment
   const std::string value = line;
-  if (value.empty() || value[0] == '*' || value[0] == '#') {
+  if (value.empty() || value[0] == '*') {
     return;
   }
 
+  // preprocessor directive
+  if (value[0] == '#') {
+    return;
+  }
+
+  // store transform stack
+  if (value[0] == '$') {
+    if (value.find("$startTransform") != -1) {
+      fTransformStack.emplace_back(value);
+    }
+    else if (value.find("$endTransform") != -1) {
+      fTransformStack.pop_back();
+    }
+  }
+
+  // no keyword
   const std::string keyword = Field(value, 0, 10);
   if (keyword.empty()) {
     return;
@@ -114,5 +132,6 @@ void G4FLUKALoader::ParseLine(const G4String& line, std::size_t lineNumber)
     card.what[index] = Field(value, 10 + index * 10, 10);
   }
   card.sDum = Field(value, 70, 10);
+  card.fTransformStack = fTransformStack;
   fCards.push_back(card);
 }

@@ -20,6 +20,8 @@ public:
     std::size_t lineNumber = 0;
 
     G4double WhatAsDouble(std::size_t index) const;
+
+    std::vector<G4String> fTransformStack;
   };
 
   void Load(const G4String& filename);
@@ -33,6 +35,7 @@ private:
 
   std::vector<Card> fCards;
   std::vector<G4String> fRawLines;
+  std::vector<G4String> fTransformStack;
 };
 
 #endif
