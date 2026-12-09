@@ -29,9 +29,13 @@ G4ThreeVector G4HalfBox::ClosestSurfacePoint(const G4ThreeVector &p) const {
     return G4ThreeVector();
 };
 
-G4HalfSurface* G4HalfBox::Transform(const G4AffineTransform& t) {
-    return new G4HalfBox();
+void G4HalfBox::Transform(const G4AffineTransform& t) {
+    return;
 };
+
+G4HalfSurface* G4HalfBox::CopyTransform(const G4AffineTransform& t) const {
+    return new G4HalfBox();
+}
 
 
 std::ostream& G4HalfBox::StreamInfo(std::ostream& ostr) const {
